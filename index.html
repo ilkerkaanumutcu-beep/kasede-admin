@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KASEDE — Premium Lisans Yönetim Paneli</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: #0f1522;
+      --surface-2: #161e2e;
+      --border: #243047;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #a78bfa;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    button, input, select { font-family: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 18px 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #6d28d9, #0284c7);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      border-color: transparent; color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { color: var(--red); border-color: rgba(251, 113, 133, 0.35); }
+    .btn-danger:hover { background: rgba(251, 113, 133, 0.12); border-color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Inputs */
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%; background: #0a101b; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+
+    /* Login */
+    .login-wrap {
+      max-width: 460px; margin: 56px auto 0;
+    }
+    .login-wrap h2 { font-size: 20px; margin-bottom: 6px; }
+    .login-wrap .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .field { margin-bottom: 14px; }
+    .notice {
+      font-size: 12px; color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
+    }
+    .error-box {
+      font-size: 12.5px; color: #fecdd3;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid; grid-template-columns: 1.3fr 1.2fr 0.8fr 0.9fr auto;
+      gap: 10px; align-items: end;
+    }
+    @media (max-width: 860px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Toolbar & Table */
+    .toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .toolbar .left { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 240px; }
+    .toolbar input { max-width: 300px; }
+    .toolbar select { max-width: 170px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left; padding: 11px 10px;
+      border-bottom: 1px solid rgba(36, 48, 71, 0.7);
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--cyan); }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .pill-active { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .pill-expired { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+    .pill-disabled { background: rgba(251, 113, 133, 0.14); color: var(--red); }
+    .row-actions { display: flex; gap: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 13px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 6, 12, 0.78);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      width: 100%; max-width: 620px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 8px; }
+    pre {
+      background: #05080f; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-size: 12px; overflow-x: auto; color: #bae6fd; margin: 10px 0 14px;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px;
+      background: #172033; border: 1px solid var(--cyan); color: #fff;
+      padding: 10px 14px; border-radius: 8px; font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">K</div>
+        <div>
+          <h1>KASEDE Premium Lisans Paneli</h1>
+          <p id="modeSubtitle">Firebase Realtime Database • Cihaz Kodu (MAC) Yönetimi</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="btnShowRules">Firebase Kuralları</button>
+        <button class="btn hidden" id="btnRefresh">Yenile</button>
+        <button class="btn btn-danger hidden" id="btnLogout">Çıkış Yap</button>
+      </div>
+    </header>
+
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="card login-wrap">
+      <h2>Yönetici Girişi</h2>
+      <p class="sub">Firebase Authentication (e-posta ve şifre) ile giriş yapın veya önce demo modda test edin.</p>
+      <div id="loginError" class="error-box hidden"></div>
+
+      <div class="field">
+        <label>Firebase Web API Key</label>
+        <input id="cfgApiKey" type="text" placeholder="AIzaSy... (Firebase Console → Proje Ayarları)" />
+      </div>
+      <div class="field">
+        <label>Firebase Realtime Database URL</label>
+        <input id="cfgDbUrl" type="text" value="https://kasedeiptv-default-rtdb.europe-west1.firebasedatabase.app" />
+      </div>
+      <div class="field">
+        <label>Yönetici E-posta</label>
+        <input id="loginEmail" type="email" placeholder="admin@ornek.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Şifre</label>
+        <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div class="notice">
+        API anahtarı tarayıcınızın yerel belleğinde saklanır. Dosya içinde sabit anahtar tutulmaz.
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnLogin" style="flex:1;">Firebase ile Giriş Yap</button>
+        <button class="btn" id="btnDemoMode">Demo Modda Dene</button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <main id="dashboardView" class="hidden">
+      <div class="stats">
+        <div class="stat"><div class="k">Toplam Cihaz</div><div class="v" id="statTotal">0</div></div>
+        <div class="stat"><div class="k">Aktif Premium</div><div class="v" id="statActive" style="color:var(--green);">0</div></div>
+        <div class="stat"><div class="k">Süresi Dolan</div><div class="v" id="statExpired" style="color:var(--amber);">0</div></div>
+        <div class="stat"><div class="k">Pasif / İptal</div><div class="v" id="statDisabled" style="color:var(--red);">0</div></div>
+      </div>
+
+      <section class="card" style="margin-bottom:18px;">
+        <h3 style="font-size:15px; margin-bottom:12px;" id="formTitle">Yeni Cihaz Kodu Ekle / Güncelle</h3>
+        <form id="licenseForm" class="form-grid">
+          <div>
+            <label>Cihaz Kodu (KSD-XXXX-XXXX-XXXX)</label>
+            <input id="inpCode" type="text" placeholder="KSD-4F9A-82C1-0B7E" required />
+          </div>
+          <div>
+            <label>Kullanıcı / Not</label>
+            <input id="inpNote" type="text" placeholder="Ahmet Yılmaz (Salon TV)" />
+          </div>
+          <div>
+            <label>Süre</label>
+            <select id="inpDuration">
+              <option value="lifetime">Süresiz</option>
+              <option value="30">1 Ay (30 gün)</option>
+              <option value="90">3 Ay (90 gün)</option>
+              <option value="180">6 Ay (180 gün)</option>
+              <option value="365">1 Yıl (365 gün)</option>
+              <option value="custom">Özel Tarih</option>
+            </select>
+          </div>
+          <div id="customDateWrap" class="hidden">
+            <label>Bitiş Tarihi</label>
+            <input id="inpExpiry" type="date" />
+          </div>
+          <div>
+            <label>Durum</label>
+            <select id="inpActive">
+              <option value="true">Aktif (Premium Açık)</option>
+              <option value="false">Pasif (Kapalı)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary" id="btnSaveLicense">Kaydet</button>
+            <button type="button" class="btn hidden" id="btnCancelEdit">İptal</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div class="left">
+            <input id="searchInput" type="text" placeholder="Cihaz kodu veya isim ara..." />
+            <select id="filterStatus">
+              <option value="all">Tüm Durumlar</option>
+              <option value="active">Aktif</option>
+              <option value="expired">Süresi Dolan</option>
+              <option value="disabled">Pasif</option>
+            </select>
+          </div>
+          <div style="font-size:12px; color:var(--muted);" id="connBadge">Bağlantı hazır</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cihaz Kodu</th>
+                <th>Kullanıcı / Not</th>
+                <th>Durum</th>
+                <th>Bitiş</th>
+                <th>Güncelleme</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="licenseBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty hidden">Kayıt bulunamadı.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rulesModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Firebase Realtime Database Kuralları</h3>
+      <p style="font-size:12.5px; color:var(--muted);">
+        Firebase Console → <b>Realtime Database</b> → <b>Rules</b> sekmesinde <code>licenses</code> düğümünü aşağıdaki gibi ekleyin.
+        Android uygulaması yalnızca kendi cihaz kodunu okuyabilir; yazma/silme sadece giriş yapmış yöneticiye açıktır.
+      </p>
+      <pre id="rulesText">{
+  "rules": {
+    "licenses": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email == 'ADMIN_EMAIL_BURAYA'",
+      "$deviceCode": {
+        ".read": true
+      }
+    }
+  }
+}</pre>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" id="btnCopyRules">Kuralları Kopyala</button>
+        <button class="btn btn-primary" id="btnCloseRules">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL (replaces browser confirm() blocked in Canvas iframes) -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <h3>Kaydı Sil</h3>
+      <p id="deleteModalMsg" style="font-size:13.5px; color:#cbd5e1; margin:10px 0 18px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" id="btnCancelDelete">Vazgeç</button>
+        <button class="btn btn-danger" id="btnConfirmDelete" style="background:rgba(251,113,133,0.16); border-color:var(--red);">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY_CFG = "kasede_admin_cfg_v1";
+    const STORAGE_KEY_DEMO = "kasede_admin_demo_licenses_v1";
+
+    let state = {
+      isDemo: false,
+      apiKey: "",
+      dbUrl: "https://kasedeiptv-default-rtdb.europe-west1.firebasedatabase.app",
+      idToken: "",
+      email: "",
+      licenses: {},
+      editingCode: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function normalizeCode(raw) {
+      return (raw || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    }
+
+    function loadSavedCfg() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG) || "{}");
+        if (s.apiKey) $("cfgApiKey").value = s.apiKey;
+        if (s.dbUrl) $("cfgDbUrl").value = s.dbUrl;
+        if (s.email) $("loginEmail").value = s.email;
+      } catch (_) {}
+    }
+
+    function saveCfg() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify({
+          apiKey: state.apiKey,
+          dbUrl: state.dbUrl,
+          email: state.email
+        }));
+      } catch (_) {}
+    }
+
+    function getStatusInfo(entry) {
+      if (!entry || entry.premium === false) {
+        return { key: "disabled", label: "Pasif", cls: "pill-disabled" };
+      }
+      if (entry.expiresAt && Number(entry.expiresAt) > 0 && Number(entry.expiresAt) < Date.now()) {
+        return { key: "expired", label: "Süresi Doldu", cls: "pill-expired" };
+      }
+      return { key: "active", label: "Aktif", cls: "pill-active" };
+    }
+
+    function fmtDate(ts) {
+      if (!ts || Number(ts) <= 0) return "Süresiz";
+      return new Date(Number(ts)).toLocaleDateString("tr-TR", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+      });
+    }
+
+    function render() {
+      const entries = Object.entries(state.licenses || {});
+      let total = entries.length, active = 0, expired = 0, disabled = 0;
+      const q = $("searchInput").value.trim().toLowerCase();
+      const filter = $("filterStatus").value;
+
+      const filtered = entries.filter(([code, item]) => {
+        const st = getStatusInfo(item);
+        if (st.key === "active") active++;
+        else if (st.key === "expired") expired++;
+        else disabled++;
+
+        if (filter !== "all" && st.key !== filter) return false;
+        if (q) {
+          const hay = (code + " " + (item?.note || "")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (Number(b[1]?.updatedAt || 0) - Number(a[1]?.updatedAt || 0)));
+
+      $("statTotal").textContent = total;
+      $("statActive").textContent = active;
+      $("statExpired").textContent = expired;
+      $("statDisabled").textContent = disabled;
+
+      const tbody = $("licenseBody");
+      tbody.innerHTML = "";
+      if (filtered.length === 0) {
+        $("emptyState").classList.remove("hidden");
+        return;
+      }
+      $("emptyState").classList.add("hidden");
+
+      for (const [code, item] of filtered) {
+        const st = getStatusInfo(item);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="code">${escapeHtml(code)}</td>
+          <td>${escapeHtml(item?.note || "—")}</td>
+          <td><span class="pill ${st.cls}">${st.label}</span></td>
+          <td>${fmtDate(item?.expiresAt)}</td>
+          <td style="color:var(--muted);">${item?.updatedAt ? fmtDate(item.updatedAt) : "—"}</td>
+          <td>
+            <div class="row-actions">
+              <button class="btn btn-sm" data-act="toggle" data-code="${escapeHtml(code)}">${item?.premium === false ? "Aç" : "Kapat"}</button>
+              <button class="btn btn-sm" data-act="edit" data-code="${escapeHtml(code)}">Düzenle</button>
+              <button class="btn btn-sm" data-act="copy" data-code="${escapeHtml(code)}">Kopyala</button>
+              <button class="btn btn-sm btn-danger" data-act="del" data-code="${escapeHtml(code)}">Sil</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function fetchLicenses() {
+      if (state.isDemo) {
+        try {
+          state.licenses = JSON.parse(localStorage.getItem(STORAGE_KEY_DEMO) || "null") || {
+            "KSD-4F9A-82C1-0B7E": { premium: true, note: "Örnek • Salon TV", expiresAt: Date.now() + 365 * 86400000, updatedAt: Date.now() },
+            "KSD-91AC-3D04-77EF": { premium: false, note: "Örnek • Test Telefon", expiresAt: 0, updatedAt: Date.now() - 86400000 }
+          };
+        } catch (_) { state.licenses = {}; }
+        render();
+        return;
+      }
+      const url = `${state.dbUrl.replace(/\/+$/, "")}/licenses.json?auth=${encodeURIComponent(state.idToken)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Lisanslar okunamadı (HTTP ${res.status})`);
+      state.licenses = (await res.json()) || {};
+      render();
+    }
+
+    async function writeLicense(code, payload) {
+      if (state.isDemo) {
+        state.licenses[code] = payload;
+        localStorage.setItem(STORAGE_KEY_DEMO, JSON.stringify(state.licenses));
+        render();
+        return;
+      }
+      const url = `${state.dbUrl.replace(/\/+$/, "")}/licenses/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(state.idToken)}`;
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`Kaydedilemedi (HTTP ${res.status})`);
+      state.licenses[code] = payload;
+      render();
+    }
+
+    async function deleteLicense(code) {
+      if (state.isDemo) {
+        delete state.licenses[code];
+        localStorage.setItem(STORAGE_KEY_DEMO, JSON.stringify(state.licenses));
+        render();
+        return;
+      }
+      const url = `${state.dbUrl.replace(/\/+$/, "")}/licenses/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(state.idToken)}`;
+      const res = await fetch(url, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Silinemedi (HTTP ${res.status})`);
+      delete state.licenses[code];
+      render();
+    }
+
+    function openDashboard() {
+      $("loginView").classList.add("hidden");
+      $("dashboardView").classList.remove("hidden");
+      $("btnRefresh").classList.remove("hidden");
+      $("btnLogout").classList.remove("hidden");
+      $("modeSubtitle").textContent = state.isDemo
+        ? "Demo Modu (Tarayıcı içi test — Firebase bağlantısı yok)"
+        : `Firebase Bağlı • ${state.email}`;
+      $("connBadge").textContent = state.isDemo ? "Demo veri" : "Canlı RTDB";
+    }
+
+    function resetForm() {
+      state.editingCode = null;
+      $("licenseForm").reset();
+      $("inpCode").disabled = false;
+      $("customDateWrap").classList.add("hidden");
+      $("formTitle").textContent = "Yeni Cihaz Kodu Ekle / Güncelle";
+      $("btnSaveLicense").textContent = "Kaydet";
+      $("btnCancelEdit").classList.add("hidden");
+    }
+
+    // Login handlers
+    $("btnLogin").addEventListener("click", async () => {
+      const err = $("loginError");
+      err.classList.add("hidden");
+      const apiKey = $("cfgApiKey").value.trim();
+      const dbUrl = $("cfgDbUrl").value.trim().replace(/\/+$/, "");
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      if (!apiKey || !dbUrl || !email || !password) {
+        err.textContent = "Lütfen API Key, Database URL, e-posta ve şifre alanlarını doldurun.";
+        err.classList.remove("hidden");
+        return;
+      }
+      $("btnLogin").disabled = true;
+      $("btnLogin").textContent = "Giriş yapılıyor...";
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || "Giriş başarısız.");
+        state.isDemo = false;
+        state.apiKey = apiKey;
+        state.dbUrl = dbUrl;
+        state.email = email;
+        state.idToken = data.idToken;
+        saveCfg();
+        openDashboard();
+        await fetchLicenses();
+        showToast("Giriş başarılı.");
+      } catch (e) {
+        err.textContent = "Hata: " + e.message;
+        err.classList.remove("hidden");
+      } finally {
+        $("btnLogin").disabled = false;
+        $("btnLogin").textContent = "Firebase ile Giriş Yap";
+      }
+    });
+
+    $("btnDemoMode").addEventListener("click", async () => {
+      state.isDemo = true;
+      openDashboard();
+      await fetchLicenses();
+      showToast("Demo mod açıldı.");
+    });
+
+    $("btnLogout").addEventListener("click", () => {
+      state.idToken = "";
+      state.isDemo = false;
+      state.licenses = {};
+      resetForm();
+      $("dashboardView").classList.add("hidden");
+      $("btnRefresh").classList.add("hidden");
+      $("btnLogout").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+      $("modeSubtitle").textContent = "Firebase Realtime Database • Cihaz Kodu (MAC) Yönetimi";
+    });
+
+    $("btnRefresh").addEventListener("click", async () => {
+      try {
+        await fetchLicenses();
+        showToast("Liste yenilendi.");
+      } catch (e) {
+        showToast("Hata: " + e.message);
+      }
+    });
+
+    $("inpDuration").addEventListener("change", () => {
+      $("customDateWrap").classList.toggle("hidden", $("inpDuration").value !== "custom");
+    });
+
+    $("btnCancelEdit").addEventListener("click", resetForm);
+
+    $("licenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = normalizeCode($("inpCode").value);
+      if (!/^KSD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+        showToast("Format örneği: KSD-4F9A-82C1-0B7E");
+        return;
+      }
+      const dur = $("inpDuration").value;
+      let expiresAt = 0;
+      if (dur === "custom") {
+        const dVal = $("inpExpiry").value;
+        if (!dVal) { showToast("Bitiş tarihi seçin."); return; }
+        expiresAt = new Date(dVal + "T23:59:59").getTime();
+      } else if (dur !== "lifetime") {
+        expiresAt = Date.now() + Number(dur) * 86400000;
+      }
+      const payload = {
+        premium: $("inpActive").value === "true",
+        note: $("inpNote").value.trim(),
+        expiresAt,
+        updatedAt: Date.now()
+      };
+      try {
+        await writeLicense(code, payload);
+        resetForm();
+        showToast(`Kaydedildi: ${code}`);
+      } catch (err) {
+        showToast("Hata: " + err.message);
+      }
+    });
+
+    $("licenseBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const code = btn.dataset.code;
+      const item = state.licenses[code];
+      if (!item) return;
+
+      if (act === "copy") {
+        try { await navigator.clipboard.writeText(code); showToast("Kopyalandı: " + code); }
+        catch (_) { showToast(code); }
+      } else if (act === "toggle") {
+        try {
+          await writeLicense(code, { ...item, premium: item.premium === false, updatedAt: Date.now() });
+          showToast(`${code} güncellendi.`);
+        } catch (err) { showToast("Hata: " + err.message); }
+      } else if (act === "edit") {
+        state.editingCode = code;
+        $("inpCode").value = code;
+        $("inpCode").disabled = true;
+        $("inpNote").value = item.note || "";
+        $("inpActive").value = item.premium === false ? "false" : "true";
+        if (item.expiresAt && Number(item.expiresAt) > 0) {
+          $("inpDuration").value = "custom";
+          $("customDateWrap").classList.remove("hidden");
+          $("inpExpiry").value = new Date(Number(item.expiresAt)).toISOString().slice(0, 10);
+        } else {
+          $("inpDuration").value = "lifetime";
+          $("customDateWrap").classList.add("hidden");
+        }
+        $("formTitle").textContent = `Cihaz Düzenleniyor: ${code}`;
+        $("btnSaveLicense").textContent = "Güncelle";
+        $("btnCancelEdit").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (act === "del") {
+        pendingDeleteCode = code;
+        $("deleteModalMsg").textContent = `${code} kaydını kalıcı olarak silmek istiyor musunuz?`;
+        $("deleteModal").classList.remove("hidden");
+      }
+    });
+
+    $("searchInput").addEventListener("input", render);
+    $("filterStatus").addEventListener("change", render);
+
+    $("btnShowRules").addEventListener("click", () => $("rulesModal").classList.remove("hidden"));
+    $("btnCloseRules").addEventListener("click", () => $("rulesModal").classList.add("hidden"));
+    $("btnCopyRules").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("rulesText").textContent);
+        showToast("Kurallar kopyalandı.");
+      } catch (_) {
+        showToast("Kopyalama başarısız.");
+      }
+    });
+
+    let pendingDeleteCode = null;
+    $("btnCancelDelete").addEventListener("click", () => {
+      pendingDeleteCode = null;
+      $("deleteModal").classList.add("hidden");
+    });
+    $("btnConfirmDelete").addEventListener("click", async () => {
+      const code = pendingDeleteCode;
+      pendingDeleteCode = null;
+      $("deleteModal").classList.add("hidden");
+      if (!code) return;
+      try {
+        await deleteLicense(code);
+        showToast(`Silindi: ${code}`);
+      } catch (err) {
+        showToast("Hata: " + err.message);
+      }
+    });
+
+    loadSavedCfg();
+  </script>
+</body>
+</html>
