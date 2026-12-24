@@ -213,6 +213,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <a class="btn" href="./basvuru.html" target="_blank" rel="noopener" style="text-decoration:none;">Başvuru Formu ↗</a>
         <button class="btn" id="btnShowRules">Firebase Kuralları</button>
         <button class="btn hidden" id="btnRefresh">Yenile</button>
         <button class="btn btn-danger hidden" id="btnLogout">Çıkış Yap</button>
@@ -353,7 +354,7 @@
       <section id="tabRequests" class="card hidden">
         <div class="toolbar">
           <h3 style="font-size:15px;">Bekleyen Başvurular ve Dekontlar</h3>
-          <span style="font-size:12px; color:var(--muted);">basvuru.html üzerinden gelen talepler</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><a class="btn btn-sm" href="./basvuru.html" target="_blank" rel="noopener" style="text-decoration:none;">Formu Aç ↗</a><button class="btn btn-sm" id="btnCopyApplyLink">Linki Kopyala</button></div>
         </div>
         <div id="requestsList" class="item-list"></div>
         <div id="emptyRequests" class="empty hidden">Bekleyen başvuru yok.</div>
@@ -1014,6 +1015,16 @@
       catch (_) { showToast("Kopyalama başarısız."); }
     });
     $("btnCloseImg").addEventListener("click", () => $("imgModal").classList.add("hidden"));
+
+    $("btnCopyApplyLink").addEventListener("click", async () => {
+      const fullUrl = new URL("./basvuru.html", window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        showToast("Başvuru linki kopyalandı!");
+      } catch (_) {
+        showToast(fullUrl);
+      }
+    });
 
     loadCfg();
   </script>
