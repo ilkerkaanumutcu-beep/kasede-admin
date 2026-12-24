@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KASEDE — Premium Başvuru ve Dekont Formu</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: #0f1522;
+      --border: #243047;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 28px 16px 48px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .head { text-align: center; margin-bottom: 20px; }
+    .badge {
+      width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 10px;
+      background: linear-gradient(135deg, #6d28d9, #0284c7);
+      display: grid; place-items: center; font-weight: 800; font-size: 22px; color: #fff;
+    }
+    h1 { font-size: 21px; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%; background: #0a101b; color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+    .preview {
+      max-width: 100%; max-height: 220px; border-radius: 8px;
+      border: 1px solid var(--border); margin-top: 8px; display: none;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 13px;
+      font-size: 15px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+    }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .msg {
+      margin-top: 14px; padding: 11px 13px; border-radius: 9px;
+      font-size: 13px; display: none;
+    }
+    .msg.ok { display: block; background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .msg.err { display: block; background: rgba(251, 113, 133, 0.14); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="badge">K</div>
+      <h1>KASEDE Premium Başvuru</h1>
+      <p class="sub">Ödeme sonrası dekont ve cihaz kodunuzu gönderin (1 lisans = maks 5 cihaz).</p>
+    </div>
+
+    <form id="reqForm" class="card">
+      <div class="field">
+        <label>Ad Soyad *</label>
+        <input id="fName" type="text" placeholder="Ahmet Yılmaz" required />
+      </div>
+      <div class="field">
+        <label>E-posta Adresi *</label>
+        <input id="fEmail" type="email" placeholder="ahmet@ornek.com" required />
+        <div class="note">Cihazınız sıfırlanırsa kaydınızı bu e-posta ile bulabiliriz.</div>
+      </div>
+      <div class="field">
+        <label>Telefon Numarası *</label>
+        <input id="fPhone" type="tel" placeholder="05xx xxx xx xx" required />
+      </div>
+      <div class="field">
+        <label>Cihaz Kodu (Ayarlar → Genel → Cihaz Kodu) *</label>
+        <input id="fCode" type="text" placeholder="KSD-4F9A-82C1-0B7E" required />
+      </div>
+      <div class="field">
+        <label>Seçilen Paket</label>
+        <select id="fPlan">
+          <option value="365">1 Yıl (365 Gün)</option>
+          <option value="lifetime">Ömür Boyu (Süresiz)</option>
+          <option value="30">1 Ay (30 Gün)</option>
+          <option value="90">3 Ay (90 Gün)</option>
+          <option value="180">6 Ay (180 Gün)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ödeme Dekontu (Görsel)</label>
+        <input id="fFile" type="file" accept="image/*" />
+        <div class="note">Görsel otomatik olarak küçültülerek güvenle gönderilir (maks ~150 KB).</div>
+        <img id="preview" class="preview" alt="Dekont önizleme" />
+      </div>
+      <button type="submit" class="btn" id="btnSubmit">Başvuruyu Gönder</button>
+      <div id="statusMsg" class="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const DB_URL = "https://kasedeiptv-default-rtdb.europe-west1.firebasedatabase.app";
+    const $ = (id) => document.getElementById(id);
+    let compressedBase64 = "";
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            let q = 0.72;
+            let out = canvas.toDataURL("image/jpeg", q);
+            while (out.length > 210000 && q > 0.35) {
+              q -= 0.1;
+              out = canvas.toDataURL("image/jpeg", q);
+            }
+            resolve(out);
+          };
+          img.onerror = () => reject(new Error("Görsel okunamadı."));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("Dosya okunamadı."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $("fFile").addEventListener("change", async () => {
+      const f = $("fFile").files?.[0];
+      if (!f) { compressedBase64 = ""; $("preview").style.display = "none"; return; }
+      try {
+        compressedBase64 = await compressImage(f);
+        $("preview").src = compressedBase64;
+        $("preview").style.display = "block";
+      } catch (e) {
+        $("statusMsg").className = "msg err";
+        $("statusMsg").textContent = e.message;
+      }
+    });
+
+    $("reqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = $("statusMsg");
+      msg.className = "msg";
+      const code = $("fCode").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (!/^KSD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+        msg.className = "msg err";
+        msg.textContent = "Cihaz kodu formatı örnekteki gibi olmalı: KSD-4F9A-82C1-0B7E";
+        return;
+      }
+      const btn = $("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "Gönderiliyor...";
+      try {
+        const reqId = "REQ-" + Date.now().toString(36).toUpperCase();
+        const payload = {
+          name: $("fName").value.trim(),
+          email: $("fEmail").value.trim(),
+          phone: $("fPhone").value.trim(),
+          deviceCode: code,
+          plan: $("fPlan").value,
+          receiptBase64: compressedBase64,
+          createdAt: Date.now()
+        };
+        const res = await fetch(`${DB_URL}/requests/${reqId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Başvuru gönderilemedi (HTTP ${res.status}).`);
+        msg.className = "msg ok";
+        msg.textContent = `Başvurunuz alındı (No: ${reqId}). Onaylandığında cihazınız (${code}) otomatik olarak aktif olacaktır.`;
+        $("reqForm").reset();
+        compressedBase64 = "";
+        $("preview").style.display = "none";
+      } catch (err) {
+        msg.className = "msg err";
+        msg.textContent = "Hata: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Başvuruyu Gönder";
+      }
+    });
+  </script>
+</body>
+</html>
