@@ -397,14 +397,44 @@
       ".read": "auth != null && auth.token.email == 'ADMIN_EMAIL_BURAYA'",
       ".write": "auth != null && auth.token.email == 'ADMIN_EMAIL_BURAYA'",
       "$reqId": {
-        ".write": true
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name','email','phone','deviceCode','receiptBase64','createdAt']) && newData.child('receiptBase64').val().length < 400000"
       }
     },
     "diag_reports": {
       ".read": "auth != null && auth.token.email == 'ADMIN_EMAIL_BURAYA'",
       ".write": "auth != null && auth.token.email == 'ADMIN_EMAIL_BURAYA'",
       "$deviceCode": {
+        ".write": "newData.exists()",
+        ".validate": "newData.child('logs').isString() && newData.child('logs').val().length <= 24000"
+      }
+    },
+    "backups": {
+      "$uid": {
+        ".read": true,
+        ".write": "newData.exists() && $uid.matches(/^ksd_[a-f0-9]{32}$/)"
+      }
+    },
+    "cast": {
+      "$uid": {
+        ".read": true,
+        ".write": "newData.exists() && $uid.matches(/^ksd_[a-f0-9]{32}$/)"
+      }
+    },
+    "remote_input": {
+      "$code": {
+        ".read": true,
         ".write": true
+      }
+    },
+    "stats": {
+      "$date": {
+        "devices": {
+          "$deviceId": {
+            ".read": false,
+            ".write": true
+          }
+        }
       }
     }
   }
@@ -731,10 +761,6 @@
           body: JSON.stringify({
             premium: payload.premium,
             expiresAt: payload.expiresAt,
-            note: payload.note,
-            email: payload.email,
-            phone: payload.phone,
-            accountId: accId,
             maxDevices: MAX_DEVICES,
             updatedAt: payload.updatedAt
           })
